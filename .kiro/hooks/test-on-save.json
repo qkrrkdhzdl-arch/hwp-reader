@@ -8,7 +8,7 @@
       "matcher": "src/|tests/",
       "action": {
         "type": "command",
-        "command": "cd /workspace/work/kiroween/hwp-reader && node --test tests/",
+        "command": "node --test tests/",
         "timeout": 60
       }
     }
