@@ -98,6 +98,7 @@ const STRINGS = {
     record_limit: '… (최대 {n}개 표시)',
     record_error: '레코드 오류',
     no_records: '레코드 없음',
+    record_inflated: 'DEFLATE 해제 후',
 
     export_title: 'HWP 내보내기',
     unexpected_error: '예상치 못한 오류가 발생했습니다.',
@@ -162,6 +163,7 @@ const STRINGS = {
     record_limit: '… (showing first {n} records)',
     record_error: 'Record error',
     no_records: 'No records',
+    record_inflated: 'after DEFLATE',
 
     export_title: 'HWP Export',
     unexpected_error: 'An unexpected error occurred.',

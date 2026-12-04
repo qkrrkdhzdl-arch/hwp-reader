@@ -15,6 +15,7 @@
 import { readStream } from './cfb.js';
 import { t, getLang, errorMessage } from './i18n.js';
 import { decodeRecords, TAG_NAMES } from './records.js';
+import { decompressStream } from './hwp.js';
 
 // ── TASK-24: Document tree ───────────────────────────────────────────────────
 
@@ -216,7 +217,7 @@ export function renderInspector(cfb, doc, container) {
       const storagePath = tr.dataset.storagePath
         ? JSON.parse(tr.dataset.storagePath)
         : [];
-      _populateRecordPanel(cfb, recordPanel, streamName, storagePath);
+      void _populateRecordPanel(cfb, doc, recordPanel, streamName, storagePath);
     });
   }
 }
@@ -398,12 +399,16 @@ function _buildRecordPanel() {
 /**
  * Decode a stream's records and render them into the record inspector panel.
  *
+ * A compressed document keeps its record streams inside raw-DEFLATE members,
+ * so the stream is inflated before the records are framed.
+ *
  * @param {import('./cfb.js').CfbFile} cfb
+ * @param {import('./hwp.js').HwpDocument} doc
  * @param {HTMLDetailsElement} panel
  * @param {string}   streamName
  * @param {string[]} storagePath
  */
-function _populateRecordPanel(cfb, panel, streamName, storagePath) {
+async function _populateRecordPanel(cfb, doc, panel, streamName, storagePath) {
   // Clear everything after the summary
   while (panel.children.length > 1) {
     panel.removeChild(panel.lastChild);
@@ -423,13 +428,32 @@ function _populateRecordPanel(cfb, panel, streamName, storagePath) {
     return;
   }
 
-  // Heading for the stream being inspected
-  const heading = document.createElement('p');
-  heading.style.cssText = 'padding:0.4rem 0.75rem;font-size:0.8rem;font-weight:600;border-bottom:1px solid var(--color-border)';
   const fullPath = storagePath.length > 0
     ? storagePath.join('/') + '/' + streamName
     : streamName;
-  heading.textContent = `${fullPath} (${bytes.length} bytes)`;
+
+  // Record streams (DocInfo, BodyText/Section*) are DEFLATE-compressed in most
+  // documents. Inflate them, or the bytes get framed as nonsense records.
+  let inflated = false;
+  const isRecordStream = fullPath === 'DocInfo' || fullPath.startsWith('BodyText/');
+  if (isRecordStream && doc && doc.flags && doc.flags.compressed) {
+    try {
+      bytes = await decompressStream(bytes, fullPath);
+      inflated = true;
+    } catch (err) {
+      const msg = document.createElement('p');
+      msg.style.cssText = 'padding:0.5rem 0.75rem;font-size:0.8rem;color:var(--color-error-text)';
+      msg.textContent = `${t('record_error')}: ${errorMessage(err)}`;
+      panel.appendChild(msg);
+      return;
+    }
+  }
+
+  // Heading for the stream being inspected
+  const heading = document.createElement('p');
+  heading.style.cssText = 'padding:0.4rem 0.75rem;font-size:0.8rem;font-weight:600;border-bottom:1px solid var(--color-border)';
+  const suffix = inflated ? ` · ${t('record_inflated')}` : '';
+  heading.textContent = `${fullPath} (${bytes.length} bytes${suffix})`;
   panel.appendChild(heading);
 
   // Build record table
