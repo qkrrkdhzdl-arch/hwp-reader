@@ -8,6 +8,8 @@ A static web app that parses Korean HWP 5.0 binary documents directly in the bro
 
 Live: **https://qkrrkdhzdl-arch.github.io/hwp-reader/**
 
+Demo (2:26, Kiroween 2026): **https://youtu.be/M4-vcEcijTw**
+
 > Kiroween 2026, *Resurrection* track. Built with Kiro (specs, steering and hooks live in `.kiro/`).
 
 ---

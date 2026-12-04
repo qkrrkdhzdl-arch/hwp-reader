@@ -8,6 +8,8 @@ HWP 5.0 바이너리 문서를 기기 안에서 직접 파싱하는 정적 웹 �
 
 앱: **https://qkrrkdhzdl-arch.github.io/hwp-reader/**
 
+데모 영상(2분 26초, Kiroween 2026): **https://youtu.be/M4-vcEcijTw**
+
 > Kiroween 2026, *Resurrection* 트랙. Kiro로 만들었습니다(스펙·스티어링·훅은 `.kiro/`에 있습니다).
 
 ---
